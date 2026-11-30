@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GNU 8085 Microprocessor Hardware & Assembly Suite</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" crossorigin="anonymous"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        code: ['Fira Code', 'monospace']
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#080c14',
+                            card: '#0f172a',
+                            border: '#1e293b',
+                            accent: '#38bdf8',
+                            emerald: '#34d399',
+                            amber: '#fbbf24',
+                            rose: '#f43f5e',
+                            purple: '#c084fc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #080c14; color: #f8fafc; }
+        .glow-accent { box-shadow: 0 0 25px rgba(56, 189, 248, 0.15); }
+        .glow-emerald { box-shadow: 0 0 25px rgba(52, 211, 153, 0.2); }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .elevator-car {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), bottom 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #080c14; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col justify-between p-3 sm:p-5 select-none overflow-x-hidden">
+
+    <!-- TOP NAVIGATION / APP HEADER -->
+    <header class="w-full max-w-7xl mx-auto glass-panel rounded-2xl p-4 mb-4 border border-slate-800 glow-accent">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            
+            <div class="flex items-center gap-3">
+                <div class="p-3 bg-gradient-to-tr from-sky-500 to-indigo-600 rounded-xl shadow-lg shadow-sky-500/20">
+                    <i data-lucide="cpu" class="w-6 h-6 text-slate-950 font-bold"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-bold text-white tracking-wide">GNU 8085 Microprocessor Workstation</h1>
+                        <span class="text-[10px] font-code bg-sky-500/20 text-sky-400 border border-sky-500/30 px-2 py-0.5 rounded-full font-semibold">v3.0 HARDWARE CORE</span>
+                    </div>
+                    <p class="text-xs text-slate-400 font-code">Intel 8085 Architecture &amp; 8255 PPI Industrial Elevator Controller Interface</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs font-code">
+                <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-950/80 rounded-xl border border-slate-800">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-slate-300">CLK: 3.07 MHz</span>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-950/80 rounded-xl border border-slate-800 text-sky-400">
+                    <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                    <span>BUS: 8-BIT MULTIPLEXED</span>
+                </div>
+                <button id="soundBtn" onclick="toggleAudio()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-slate-300 flex items-center gap-1.5 transition-all">
+                    <i data-lucide="volume-2" id="soundIcon" class="w-4 h-4 text-emerald-400"></i> Sound: ON
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- MAIN DASHBOARD SYSTEM (GRID) -->
+    <main class="w-full max-w-7xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- COLUMN 1: ELEVATOR HARDWARE SHAFT VISUALIZER (4 COLUMNS) -->
+        <section class="lg:col-span-4 flex flex-col gap-4">
+            <div class="glass-panel p-5 rounded-3xl border border-slate-800 flex-1 flex flex-col justify-between">
+                
+                <!-- Status Header -->
+                <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 font-code text-xs">
+                    <span class="text-sky-400 flex items-center gap-1.5 font-bold">
+                        <i data-lucide="radio" class="w-4 h-4 text-emerald-400"></i> PORT 81H (MOTOR): 
+                    </span>
+                    <span id="motorStatusText" class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">IDLE (00H)</span>
+                </div>
+
+                <!-- 4-Level Elevator Shaft Visualizer -->
+                <div class="w-full h-[380px] bg-slate-950/90 rounded-2xl p-4 border border-slate-800 relative flex flex-col justify-between my-2 overflow-hidden shadow-inner">
+                    
+                    <!-- Hardware Guide Rails -->
+                    <div class="absolute left-8 top-0 bottom-0 w-1 bg-slate-800/60"></div>
+                    <div class="absolute right-8 top-0 bottom-0 w-1 bg-slate-800/60"></div>
+
+                    <!-- Floor 3 Level -->
+                    <div class="flex items-center justify-between z-10 border-b border-slate-800/40 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-code text-xs font-bold text-slate-400">FL 3</span>
+                            <span class="text-[9px] font-code text-slate-600">(1000B)</span>
+                        </div>
+                        <div id="sensor3" class="w-3 h-3 rounded-full bg-slate-800 border border-slate-700"></div>
+                    </div>
+
+                    <!-- Floor 2 Level -->
+                    <div class="flex items-center justify-between z-10 border-b border-slate-800/40 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-code text-xs font-bold text-slate-400">FL 2</span>
+                            <span class="text-[9px] font-code text-slate-600">(0100B)</span>
+                        </div>
+                        <div id="sensor2" class="w-3 h-3 rounded-full bg-slate-800 border border-slate-700"></div>
+                    </div>
+
+                    <!-- Floor 1 Level -->
+                    <div class="flex items-center justify-between z-10 border-b border-slate-800/40 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-code text-xs font-bold text-slate-400">FL 1</span>
+                            <span class="text-[9px] font-code text-slate-600">(0010B)</span>
+                        </div>
+                        <div id="sensor1" class="w-3 h-3 rounded-full bg-slate-800 border border-slate-700"></div>
+                    </div>
+
+                    <!-- Floor 0 Level (Ground) -->
+                    <div class="flex items-center justify-between z-10">
+                        <div class="flex items-center gap-2">
+                            <span class="font-code text-xs font-bold text-slate-400">FL 0</span>
+                            <span class="text-[9px] font-code text-slate-600">(0001B)</span>
+                        </div>
+                        <div id="sensor0" class="w-3 h-3 rounded-full bg-emerald-400 border border-emerald-300 shadow-lg shadow-emerald-500/50"></div>
+                    </div>
+
+                    <!-- Elevator Motorized Cabin -->
+                    <div id="elevatorCabin" class="elevator-car absolute left-12 right-12 bottom-[14px] h-[68px] bg-slate-900 border-2 border-sky-400 rounded-2xl p-2.5 shadow-2xl flex items-center justify-between z-20">
+                        <div class="flex flex-col">
+                            <span class="font-code text-[9px] text-slate-400">8085 VRAM</span>
+                            <span id="cabinDisplay" class="font-code text-base font-black text-sky-400">00H</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="user" class="w-4 h-4 text-amber-400"></i>
+                            <div id="doorState" class="w-2 h-8 bg-emerald-400 rounded-full transition-all"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Hardware Interrupt Warning Banner -->
+                <div id="alarmBanner" class="hidden p-3 bg-rose-500/15 border border-rose-500/40 rounded-2xl text-center">
+                    <span class="font-code text-xs font-bold text-rose-400 flex items-center justify-center gap-2">
+                        <i data-lucide="alert-octagon" class="w-4 h-4 animate-bounce"></i> TRAP INTERRUPT (RST 4.5): FIRE EMERGENCY HALT
+                    </span>
+                </div>
+
+                <!-- Input Matrix Controls -->
+                <div class="mt-2">
+                    <h3 class="text-xs font-bold text-slate-400 mb-2 font-code flex items-center gap-1.5">
+                        <i data-lucide="sliders" class="w-3.5 h-3.5 text-sky-400"></i> PORT 80H CALL SENSORS
+                    </h3>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="requestFloor(0)" id="btnF0" class="py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-emerald-500/80 text-emerald-400 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center">
+                            <span>FL 0</span>
+                            <span class="text-[8px] text-slate-500 font-normal">01H</span>
+                        </button>
+                        <button onclick="requestFloor(1)" id="btnF1" class="py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 text-slate-300 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center">
+                            <span>FL 1</span>
+                            <span class="text-[8px] text-slate-500 font-normal">02H</span>
+                        </button>
+                        <button onclick="requestFloor(2)" id="btnF2" class="py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 text-slate-300 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center">
+                            <span>FL 2</span>
+                            <span class="text-[8px] text-slate-500 font-normal">04H</span>
+                        </button>
+                        <button onclick="requestFloor(3)" id="btnF3" class="py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 text-slate-300 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center">
+                            <span>FL 3</span>
+                            <span class="text-[8px] text-slate-500 font-normal">08H</span>
+                        </button>
+                    </div>
+
+                    <!-- Emergency Controls -->
+                    <div class="flex items-center gap-2 mt-3">
+                        <button onclick="triggerEmergencyTRAP()" class="flex-1 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/40 text-rose-400 font-code font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="flame" class="w-3.5 h-3.5"></i> TRAP FIRE (RST 4.5)
+                        </button>
+                        <button onclick="resetSystem()" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-code font-bold text-xs rounded-xl border border-slate-700 flex items-center gap-1">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> RESET
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- COLUMN 2: 8085 REGISTER MONITOR & ASSEMBLY ENGINE (5 COLUMNS) -->
+        <section class="lg:col-span-5 flex flex-col gap-4">
+            
+            <!-- 8085 Internal Register Array Monitor -->
+            <div class="glass-panel p-5 rounded-3xl border border-slate-800">
+                <h3 class="text-xs font-bold text-slate-400 mb-3 font-code flex items-center justify-between">
+                    <span class="flex items-center gap-1.5 text-sky-400"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> 8085 INTERNAL REGISTER FILE</span>
+                    <span class="text-[10px] text-emerald-400">FETCH / EXECUTE ACTIVE</span>
+                </h3>
+
+                <div class="grid grid-cols-4 gap-2 font-code text-center">
+                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">ACCUM (A)</span>
+                        <span id="regA" class="text-sm font-bold text-emerald-400">00H</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">REG B (TARGET)</span>
+                        <span id="regB" class="text-sm font-bold text-sky-400">00H</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">REG C (CURRENT)</span>
+                        <span id="regC" class="text-sm font-bold text-amber-400">00H</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">REG D</span>
+                        <span id="regD" class="text-sm font-bold text-slate-400">00H</span>
+                    </div>
+
+                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">REG E</span>
+                        <span id="regE" class="text-sm font-bold text-slate-400">00H</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">HL PAIR (M)</span>
+                        <span id="regHL" class="text-sm font-bold text-purple-400">8000H</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">PROG CNT (PC)</span>
+                        <span id="regPC" class="text-sm font-bold text-sky-400">2007H</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">STACK PTR (SP)</span>
+                        <span id="regSP" class="text-sm font-bold text-rose-400">FFFFH</span>
+                    </div>
+                </div>
+
+                <!-- Flags Status Register -->
+                <div class="mt-3 p-2 bg-slate-950/90 rounded-xl border border-slate-800 flex items-center justify-between font-code text-xs px-4">
+                    <span class="text-slate-500 text-[10px] font-bold">STATUS FLAGS:</span>
+                    <span id="flagS" class="text-slate-600">S:0</span>
+                    <span id="flagZ" class="text-emerald-400 font-bold">Z:1</span>
+                    <span id="flagAC" class="text-slate-600">AC:0</span>
+                    <span id="flagP" class="text-slate-600">P:1</span>
+                    <span id="flagCY" class="text-slate-600">CY:0</span>
+                </div>
+            </div>
+
+            <!-- Assembly Program Code Editor & Live Instruction Execution -->
+            <div class="glass-panel p-5 rounded-3xl border border-slate-800 flex-1 flex flex-col">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                    <h3 class="text-xs font-bold text-slate-400 font-code flex items-center gap-1.5">
+                        <i data-lucide="code" class="w-3.5 h-3.5 text-sky-400"></i> 8085 ASSEMBLY PROGRAM INTERPRETER
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="stepInstruction()" class="px-2.5 py-1 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 font-code text-[11px] rounded-lg flex items-center gap-1 transition-all">
+                            <i data-lucide="play" class="w-3 h-3"></i> STEP EXECUTE
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Terminal Display Code -->
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 font-code text-xs text-slate-300 flex-1 overflow-y-auto max-h-[260px]">
+                    <div class="text-[10px] text-slate-500 pb-2 border-b border-slate-800 mb-2 font-bold uppercase flex justify-between">
+                        <span>Instruction Pipeline</span>
+                        <span>Memory Target: 2000H</span>
+                    </div>
+                    <pre class="leading-relaxed"><code id="asmCode"><span id="line1" class="block px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 font-bold">2000H: IN  80H       ; Read Call Button Input Matrix</span>
+<span id="line2" class="block px-2 py-0.5 rounded text-slate-400">2002H: CPI 00H       ; Compare with No Input (Idle Check)</span>
+<span id="line3" class="block px-2 py-0.5 rounded text-slate-400">2004H: JZ  2000H     ; Loop back if no request pending</span>
+<span id="line4" class="block px-2 py-0.5 rounded text-slate-400">2007H: MOV B, A      ; Store Requested Target Floor in Reg B</span>
+<span id="line5" class="block px-2 py-0.5 rounded text-slate-400">2008H: MOV A, C      ; Move Current Floor Position into Accumulator</span>
+<span id="line6" class="block px-2 py-0.5 rounded text-slate-400">2009H: CMP B         ; Execute Compare Arithmetic (Current vs Target)</span>
+<span id="line7" class="block px-2 py-0.5 rounded text-slate-400">200AH: JZ  OPEN_DOOR ; If equal (Z=1), halt motor & open door</span>
+<span id="line8" class="block px-2 py-0.5 rounded text-slate-400">200DH: JC  MOVE_UP   ; If Current &lt; Target (CY=1), output 01H (UP)</span>
+<span id="line9" class="block px-2 py-0.5 rounded text-slate-400">2010H: JMP MOVE_DOWN ; Else output 02H to Motor Port (DOWN)</span></code></pre>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- COLUMN 3: VRAM MAPPER & BUS LOGIC ANALYZER (3 COLUMNS) -->
+        <section class="lg:col-span-3 flex flex-col gap-4">
+            
+            <!-- VRAM Hex Address Inspector -->
+            <div class="glass-panel p-5 rounded-3xl border border-slate-800">
+                <h3 class="text-xs font-bold text-slate-400 mb-3 font-code flex items-center justify-between">
+                    <span class="flex items-center gap-1.5 text-purple-400"><i data-lucide="database" class="w-3.5 h-3.5"></i> VRAM MEMORY MAP</span>
+                    <span class="text-[10px] text-slate-500">ADDR: 8000H</span>
+                </h3>
+
+                <div class="grid grid-cols-2 gap-2 font-code text-center text-xs">
+                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">8000H (FL 0 DATA)</span>
+                        <span id="vram0" class="font-bold text-emerald-400">01H</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">8001H (FL 1 DATA)</span>
+                        <span id="vram1" class="font-bold text-slate-400">00H</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">8002H (FL 2 DATA)</span>
+                        <span id="vram2" class="font-bold text-slate-400">00H</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">8003H (FL 3 DATA)</span>
+                        <span id="vram3" class="font-bold text-slate-400">00H</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Digital Signal Bus Logic Analyzer (GTKWave Style) -->
+            <div class="glass-panel p-5 rounded-3xl border border-slate-800 flex-1 flex flex-col justify-between">
+                <h3 class="text-xs font-bold text-slate-400 mb-3 font-code flex items-center gap-1.5">
+                    <i data-lucide="line-chart" class="w-3.5 h-3.5 text-sky-400"></i> DIGITAL WAVEFORM ANALYZER
+                </h3>
+
+                <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 font-code text-[11px] space-y-3">
+                    
+                    <!-- CLK Waveform -->
+                    <div>
+                        <div class="flex justify-between text-[9px] text-slate-500 mb-1">
+                            <span>SYSTEM CLK (3.07 MHz)</span>
+                            <span class="text-emerald-400">SQ-WAVE</span>
+                        </div>
+                        <div class="h-4 bg-slate-900 rounded border border-slate-800 relative overflow-hidden flex items-center">
+                            <div class="w-full h-0.5 bg-emerald-400 opacity-60"></div>
+                        </div>
+                    </div>
+
+                    <!-- INTR Waveform -->
+                    <div>
+                        <div class="flex justify-between text-[9px] text-slate-500 mb-1">
+                            <span>TRAP INTERRUPT (RST 4.5)</span>
+                            <span id="waveTrap" class="text-slate-500">LOW (0)</span>
+                        </div>
+                        <div class="h-4 bg-slate-900 rounded border border-slate-800 relative overflow-hidden flex items-center">
+                            <div id="waveTrapBar" class="w-full h-0.5 bg-slate-600"></div>
+                        </div>
+                    </div>
+
+                    <!-- MOTOR DIRECTION WAVEFORM -->
+                    <div>
+                        <div class="flex justify-between text-[9px] text-slate-500 mb-1">
+                            <span>PORT 81H MOTOR OUTPUT</span>
+                            <span id="waveMotor" class="text-sky-400">00H (IDLE)</span>
+                        </div>
+                        <div class="h-4 bg-slate-900 rounded border border-slate-800 relative overflow-hidden flex items-center">
+                            <div id="waveMotorBar" class="w-full h-0.5 bg-sky-400"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- IO Port Addressing Map -->
+                <div class="mt-3 p-3 bg-slate-950/80 rounded-2xl border border-slate-800 text-[10px] font-code space-y-1 text-slate-400">
+                    <div class="flex justify-between">
+                        <span>PORT 80H:</span> <span class="text-slate-200">INPUT MATRIX (BUTTONS)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>PORT 81H:</span> <span class="text-slate-200">OUTPUT MOTOR DRIVE</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>PORT 82H:</span> <span class="text-slate-200">OUTPUT VRAM DISPLAY</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full max-w-7xl mx-auto glass-panel rounded-2xl p-3 mt-4 border border-slate-800 text-center font-code">
+        <p class="text-xs text-slate-400 font-semibold tracking-wide flex items-center justify-center gap-2">
+            <i data-lucide="cpu" class="w-4 h-4 text-sky-400"></i> GNU 8085 Microprocessor Workstation &amp; 8255 PPI Controller Engine
+        </p>
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT LOGIC -->
+    <script>
+        let currentFloor = 0;
+        let targetFloor = 0;
+        let isMoving = false;
+        let soundEnabled = true;
+        let synth = null;
+        let currentLine = 1;
+
+        function initAudio() {
+            try {
+                if (!synth && window.Tone) {
+                    synth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }
+                    }).toDestination();
+                }
+            } catch(e) {}
+        }
+
+        function playBeep(freq = 'C4') {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                initAudio();
+                if (synth) synth.triggerAttackRelease(freq, '16n');
+            } catch(e) {}
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundBtn');
+            if (soundEnabled) {
+                btn.innerHTML = <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i> Sound: ON;
+            } else {
+                btn.innerHTML = <i data-lucide="volume-x" class="w-4 h-4 text-slate-500"></i> Sound: OFF;
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateSensors(floor) {
+            for (let i = 0; i <= 3; i++) {
+                const sensor = document.getElementById('sensor' + i);
+                if (i === floor) {
+                    sensor.className = "w-3 h-3 rounded-full bg-emerald-400 border border-emerald-300 shadow-lg shadow-emerald-500/50";
+                } else {
+                    sensor.className = "w-3 h-3 rounded-full bg-slate-800 border border-slate-700";
+                }
+            }
+
+            // Update VRAM display
+            for (let i = 0; i <= 3; i++) {
+                const vramEl = document.getElementById('vram' + i);
+                if (i === floor) {
+                    vramEl.textContent = '01H';
+                    vramEl.className = 'font-bold text-emerald-400';
+                } else {
+                    vramEl.textContent = '00H';
+                    vramEl.className = 'font-bold text-slate-400';
+                }
+            }
+        }
+
+        function updateButtons(target) {
+            for (let i = 0; i <= 3; i++) {
+                const btn = document.getElementById('btnF' + i);
+                if (i === target) {
+                    btn.className = "py-2.5 bg-slate-800 border-2 border-amber-400 text-amber-400 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center shadow-lg shadow-amber-500/10";
+                } else {
+                    btn.className = "py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 text-slate-300 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center";
+                }
+            }
+        }
+
+        function highlightLine(lineNo) {
+            for (let i = 1; i <= 9; i++) {
+                const el = document.getElementById('line' + i);
+                if (i === lineNo) {
+                    el.className = "block px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold border-l-2 border-sky-400";
+                } else {
+                    el.className = "block px-2 py-0.5 rounded text-slate-400";
+                }
+            }
+        }
+
+        function stepInstruction() {
+            currentLine = (currentLine % 9) + 1;
+            highlightLine(currentLine);
+            playBeep('F4');
+        }
+
+        function requestFloor(floor) {
+            if (isMoving) return;
+            targetFloor = floor;
+            updateButtons(targetFloor);
+            
+            const hexCode = '0' + (1 << floor).toString(16).toUpperCase() + 'H';
+            document.getElementById('regB').textContent = hexCode;
+            document.getElementById('regA').textContent = hexCode;
+            playBeep('E5');
+
+            if (targetFloor === currentFloor) {
+                document.getElementById('motorStatusText').textContent = "IDLE (DOOR OPEN)";
+                document.getElementById('flagZ').textContent = "Z:1";
+                document.getElementById('flagCY').textContent = "CY:0";
+                highlightLine(7);
+                return;
+            }
+
+            isMoving = true;
+            if (targetFloor > currentFloor) {
+                document.getElementById('flagCY').textContent = "CY:1";
+                document.getElementById('flagZ').textContent = "Z:0";
+                document.getElementById('motorStatusText').textContent = "MOTOR UP (01H)";
+                document.getElementById('waveMotor').textContent = "01H (UP)";
+                document.getElementById('waveMotorBar').className = "w-full h-2 bg-emerald-400";
+                highlightLine(8);
+            } else {
+                document.getElementById('flagCY').textContent = "CY:0";
+                document.getElementById('flagZ').textContent = "Z:0";
+                document.getElementById('motorStatusText').textContent = "MOTOR DOWN (02H)";
+                document.getElementById('waveMotor').textContent = "02H (DOWN)";
+                document.getElementById('waveMotorBar').className = "w-full h-2 bg-amber-400";
+                highlightLine(9);
+            }
+            
+            moveElevator();
+        }
+
+        function moveElevator() {
+            const cabin = document.getElementById('elevatorCabin');
+            const bottomPositions = [14, 105, 196, 288];
+
+            cabin.style.bottom = bottomPositions[targetFloor] + 'px';
+
+            const interval = setInterval(() => {
+                if (currentFloor < targetFloor) {
+                    currentFloor++;
+                } else if (currentFloor > targetFloor) {
+                    currentFloor--;
+                }
+
+                updateSensors(currentFloor);
+                document.getElementById('cabinDisplay').textContent = '0' + currentFloor + 'H';
+                document.getElementById('regC').textContent = '0' + currentFloor + 'H';
+                document.getElementById('regPC').textContent = (2000 + currentFloor * 4).toString(16).toUpperCase() + 'H';
+                playBeep('C4');
+
+                if (currentFloor === targetFloor) {
+                    clearInterval(interval);
+                    isMoving = false;
+                    document.getElementById('motorStatusText').textContent = "STOPPED (00H)";
+                    document.getElementById('flagZ').textContent = "Z:1";
+                    document.getElementById('flagCY').textContent = "CY:0";
+                    document.getElementById('waveMotor').textContent = "00H (IDLE)";
+                    document.getElementById('waveMotorBar').className = "w-full h-0.5 bg-sky-400";
+                    highlightLine(7);
+                    playBeep('G5');
+                }
+            }, 800);
+        }
+
+        function triggerEmergencyTRAP() {
+            isMoving = false;
+            targetFloor = 0;
+            currentFloor = 0;
+            
+            document.getElementById('elevatorCabin').style.bottom = '14px';
+            updateSensors(0);
+            updateButtons(0);
+
+            document.getElementById('alarmBanner').classList.remove('hidden');
+            document.getElementById('motorStatusText').textContent = "TRAP HALT";
+            document.getElementById('regA').textContent = "FFH";
+            document.getElementById('regPC').textContent = "0024H";
+            document.getElementById('flagS').textContent = "S:1";
+            document.getElementById('waveTrap').textContent = "HIGH (1)";
+            document.getElementById('waveTrap').className = "text-rose-400 font-bold";
+            document.getElementById('waveTrapBar').className = "w-full h-2 bg-rose-500 animate-pulse";
+
+            playBeep('A2');
+        }
+
+        function resetSystem() {
+            isMoving = false;
+            currentFloor = 0;
+            targetFloor = 0;
+            currentLine = 1;
+            document.getElementById('elevatorCabin').style.bottom = '14px';
+            document.getElementById('alarmBanner').classList.add('hidden');
+            
+            updateSensors(0);
+            updateButtons(0);
+
+            document.getElementById('motorStatusText').textContent = "IDLE (00H)";
+            document.getElementById('regA').textContent = "00H";
+            document.getElementById('regB').textContent = "00H";
+            document.getElementById('regC').textContent = "00H";
+            document.getElementById('regD').textContent = "00H";
+            document.getElementById('regE').textContent = "00H";
+            document.getElementById('regPC').textContent = "2000H";
+            document.getElementById('flagZ').textContent = "Z:1";
+            document.getElementById('flagCY').textContent = "CY:0";
+            document.getElementById('flagS').textContent = "S:0";
+            document.getElementById('cabinDisplay').textContent = "00H";
+
+            document.getElementById('waveTrap').textContent = "LOW (0)";
+            document.getElementById('waveTrap').className = "text-slate-500";
+            document.getElementById('waveTrapBar').className = "w-full h-0.5 bg-slate-600";
+            document.getElementById('waveMotor').textContent = "00H (IDLE)";
+            document.getElementById('waveMotorBar').className = "w-full h-0.5 bg-sky-400";
+
+            highlightLine(1);
+        }
+
+        window.onload = () => {
+            if (window.lucide) lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
