@@ -1,622 +1,540 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GNU 8085 Microprocessor Hardware & Assembly Suite</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Tone.js for Sound Effects -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" crossorigin="anonymous"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        code: ['Fira Code', 'monospace']
-                    },
-                    colors: {
-                        brand: {
-                            bg: '#080c14',
-                            card: '#0f172a',
-                            border: '#1e293b',
-                            accent: '#38bdf8',
-                            emerald: '#34d399',
-                            amber: '#fbbf24',
-                            rose: '#f43f5e',
-                            purple: '#c084fc'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { background-color: #080c14; color: #f8fafc; }
-        .glow-accent { box-shadow: 0 0 25px rgba(56, 189, 248, 0.15); }
-        .glow-emerald { box-shadow: 0 0 25px rgba(52, 211, 153, 0.2); }
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-        }
-        .elevator-car {
-            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), bottom 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        /* Custom Scrollbars */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #080c14; }
-        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #334155; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA — Modern Lifestyle & Tech Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    .drawer-transition { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="font-sans min-h-screen flex flex-col justify-between p-3 sm:p-5 select-none overflow-x-hidden">
+<body class="bg-stone-50 text-stone-900 antialiased">
 
-    <!-- TOP NAVIGATION / APP HEADER -->
-    <header class="w-full max-w-7xl mx-auto glass-panel rounded-2xl p-4 mb-4 border border-slate-800 glow-accent">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-            
-            <div class="flex items-center gap-3">
-                <div class="p-3 bg-gradient-to-tr from-sky-500 to-indigo-600 rounded-xl shadow-lg shadow-sky-500/20">
-                    <i data-lucide="cpu" class="w-6 h-6 text-slate-950 font-bold"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg font-bold text-white tracking-wide">GNU 8085 Microprocessor Workstation</h1>
-                        <span class="text-[10px] font-code bg-sky-500/20 text-sky-400 border border-sky-500/30 px-2 py-0.5 rounded-full font-semibold">v3.0 HARDWARE CORE</span>
-                    </div>
-                    <p class="text-xs text-slate-400 font-code">Intel 8085 Architecture &amp; 8255 PPI Industrial Elevator Controller Interface</p>
-                </div>
-            </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-stone-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium">
+    <span id="toast-icon">✓</span>
+    <span id="toast-msg">Added to cart</span>
+  </div>
 
-            <div class="flex flex-wrap items-center gap-2 text-xs font-code">
-                <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-950/80 rounded-xl border border-slate-800">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span class="text-slate-300">CLK: 3.07 MHz</span>
-                </div>
-                <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-950/80 rounded-xl border border-slate-800 text-sky-400">
-                    <i data-lucide="activity" class="w-3.5 h-3.5"></i>
-                    <span>BUS: 8-BIT MULTIPLEXED</span>
-                </div>
-                <button id="soundBtn" onclick="toggleAudio()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-slate-300 flex items-center gap-1.5 transition-all">
-                    <i data-lucide="volume-2" id="soundIcon" class="w-4 h-4 text-emerald-400"></i> Sound: ON
-                </button>
-            </div>
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#" class="text-2xl font-bold tracking-tight text-stone-900 flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-amber-600 inline-block"></span> AURA
+      </a>
 
+      <!-- Search Bar -->
+      <div class="flex-1 max-w-md hidden sm:block">
+        <div class="relative">
+          <input type="text" id="searchInput" placeholder="Search products, categories..." 
+            class="w-full bg-stone-100 border border-transparent focus:border-stone-300 focus:bg-white rounded-full py-2 pl-10 pr-4 text-sm outline-none transition" />
+          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
         </div>
-    </header>
+      </div>
 
-    <!-- MAIN DASHBOARD SYSTEM (GRID) -->
-    <main class="w-full max-w-7xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Actions -->
+      <div class="flex items-center gap-3">
+        <button onclick="toggleDrawer('wishlist')" class="relative p-2 text-stone-700 hover:bg-stone-100 rounded-full transition" title="Wishlist">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+          <span id="wishlist-count" class="absolute -top-0.5 -right-0.5 bg-amber-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </button>
 
-        <!-- COLUMN 1: ELEVATOR HARDWARE SHAFT VISUALIZER (4 COLUMNS) -->
-        <section class="lg:col-span-4 flex flex-col gap-4">
-            <div class="glass-panel p-5 rounded-3xl border border-slate-800 flex-1 flex flex-col justify-between">
-                
-                <!-- Status Header -->
-                <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 font-code text-xs">
-                    <span class="text-sky-400 flex items-center gap-1.5 font-bold">
-                        <i data-lucide="radio" class="w-4 h-4 text-emerald-400"></i> PORT 81H (MOTOR): 
-                    </span>
-                    <span id="motorStatusText" class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">IDLE (00H)</span>
-                </div>
+        <button onclick="toggleDrawer('cart')" class="relative p-2 text-stone-700 hover:bg-stone-100 rounded-full transition" title="Shopping Cart">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+          <span id="cart-count" class="absolute -top-0.5 -right-0.5 bg-stone-900 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
 
-                <!-- 4-Level Elevator Shaft Visualizer -->
-                <div class="w-full h-[380px] bg-slate-950/90 rounded-2xl p-4 border border-slate-800 relative flex flex-col justify-between my-2 overflow-hidden shadow-inner">
-                    
-                    <!-- Hardware Guide Rails -->
-                    <div class="absolute left-8 top-0 bottom-0 w-1 bg-slate-800/60"></div>
-                    <div class="absolute right-8 top-0 bottom-0 w-1 bg-slate-800/60"></div>
+    <!-- Mobile Search -->
+    <div class="px-4 pb-3 sm:hidden">
+      <input type="text" id="mobileSearchInput" placeholder="Search products..." 
+        class="w-full bg-stone-100 rounded-full py-2 px-4 text-sm outline-none" />
+    </div>
+  </header>
 
-                    <!-- Floor 3 Level -->
-                    <div class="flex items-center justify-between z-10 border-b border-slate-800/40 pb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="font-code text-xs font-bold text-slate-400">FL 3</span>
-                            <span class="text-[9px] font-code text-slate-600">(1000B)</span>
-                        </div>
-                        <div id="sensor3" class="w-3 h-3 rounded-full bg-slate-800 border border-slate-700"></div>
-                    </div>
-
-                    <!-- Floor 2 Level -->
-                    <div class="flex items-center justify-between z-10 border-b border-slate-800/40 pb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="font-code text-xs font-bold text-slate-400">FL 2</span>
-                            <span class="text-[9px] font-code text-slate-600">(0100B)</span>
-                        </div>
-                        <div id="sensor2" class="w-3 h-3 rounded-full bg-slate-800 border border-slate-700"></div>
-                    </div>
-
-                    <!-- Floor 1 Level -->
-                    <div class="flex items-center justify-between z-10 border-b border-slate-800/40 pb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="font-code text-xs font-bold text-slate-400">FL 1</span>
-                            <span class="text-[9px] font-code text-slate-600">(0010B)</span>
-                        </div>
-                        <div id="sensor1" class="w-3 h-3 rounded-full bg-slate-800 border border-slate-700"></div>
-                    </div>
-
-                    <!-- Floor 0 Level (Ground) -->
-                    <div class="flex items-center justify-between z-10">
-                        <div class="flex items-center gap-2">
-                            <span class="font-code text-xs font-bold text-slate-400">FL 0</span>
-                            <span class="text-[9px] font-code text-slate-600">(0001B)</span>
-                        </div>
-                        <div id="sensor0" class="w-3 h-3 rounded-full bg-emerald-400 border border-emerald-300 shadow-lg shadow-emerald-500/50"></div>
-                    </div>
-
-                    <!-- Elevator Motorized Cabin -->
-                    <div id="elevatorCabin" class="elevator-car absolute left-12 right-12 bottom-[14px] h-[68px] bg-slate-900 border-2 border-sky-400 rounded-2xl p-2.5 shadow-2xl flex items-center justify-between z-20">
-                        <div class="flex flex-col">
-                            <span class="font-code text-[9px] text-slate-400">8085 VRAM</span>
-                            <span id="cabinDisplay" class="font-code text-base font-black text-sky-400">00H</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="user" class="w-4 h-4 text-amber-400"></i>
-                            <div id="doorState" class="w-2 h-8 bg-emerald-400 rounded-full transition-all"></div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Hardware Interrupt Warning Banner -->
-                <div id="alarmBanner" class="hidden p-3 bg-rose-500/15 border border-rose-500/40 rounded-2xl text-center">
-                    <span class="font-code text-xs font-bold text-rose-400 flex items-center justify-center gap-2">
-                        <i data-lucide="alert-octagon" class="w-4 h-4 animate-bounce"></i> TRAP INTERRUPT (RST 4.5): FIRE EMERGENCY HALT
-                    </span>
-                </div>
-
-                <!-- Input Matrix Controls -->
-                <div class="mt-2">
-                    <h3 class="text-xs font-bold text-slate-400 mb-2 font-code flex items-center gap-1.5">
-                        <i data-lucide="sliders" class="w-3.5 h-3.5 text-sky-400"></i> PORT 80H CALL SENSORS
-                    </h3>
-                    <div class="grid grid-cols-4 gap-2">
-                        <button onclick="requestFloor(0)" id="btnF0" class="py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-emerald-500/80 text-emerald-400 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center">
-                            <span>FL 0</span>
-                            <span class="text-[8px] text-slate-500 font-normal">01H</span>
-                        </button>
-                        <button onclick="requestFloor(1)" id="btnF1" class="py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 text-slate-300 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center">
-                            <span>FL 1</span>
-                            <span class="text-[8px] text-slate-500 font-normal">02H</span>
-                        </button>
-                        <button onclick="requestFloor(2)" id="btnF2" class="py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 text-slate-300 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center">
-                            <span>FL 2</span>
-                            <span class="text-[8px] text-slate-500 font-normal">04H</span>
-                        </button>
-                        <button onclick="requestFloor(3)" id="btnF3" class="py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 text-slate-300 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center">
-                            <span>FL 3</span>
-                            <span class="text-[8px] text-slate-500 font-normal">08H</span>
-                        </button>
-                    </div>
-
-                    <!-- Emergency Controls -->
-                    <div class="flex items-center gap-2 mt-3">
-                        <button onclick="triggerEmergencyTRAP()" class="flex-1 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/40 text-rose-400 font-code font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5">
-                            <i data-lucide="flame" class="w-3.5 h-3.5"></i> TRAP FIRE (RST 4.5)
-                        </button>
-                        <button onclick="resetSystem()" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-code font-bold text-xs rounded-xl border border-slate-700 flex items-center gap-1">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> RESET
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- COLUMN 2: 8085 REGISTER MONITOR & ASSEMBLY ENGINE (5 COLUMNS) -->
-        <section class="lg:col-span-5 flex flex-col gap-4">
-            
-            <!-- 8085 Internal Register Array Monitor -->
-            <div class="glass-panel p-5 rounded-3xl border border-slate-800">
-                <h3 class="text-xs font-bold text-slate-400 mb-3 font-code flex items-center justify-between">
-                    <span class="flex items-center gap-1.5 text-sky-400"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> 8085 INTERNAL REGISTER FILE</span>
-                    <span class="text-[10px] text-emerald-400">FETCH / EXECUTE ACTIVE</span>
-                </h3>
-
-                <div class="grid grid-cols-4 gap-2 font-code text-center">
-                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">ACCUM (A)</span>
-                        <span id="regA" class="text-sm font-bold text-emerald-400">00H</span>
-                    </div>
-                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">REG B (TARGET)</span>
-                        <span id="regB" class="text-sm font-bold text-sky-400">00H</span>
-                    </div>
-                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">REG C (CURRENT)</span>
-                        <span id="regC" class="text-sm font-bold text-amber-400">00H</span>
-                    </div>
-                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">REG D</span>
-                        <span id="regD" class="text-sm font-bold text-slate-400">00H</span>
-                    </div>
-
-                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">REG E</span>
-                        <span id="regE" class="text-sm font-bold text-slate-400">00H</span>
-                    </div>
-                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">HL PAIR (M)</span>
-                        <span id="regHL" class="text-sm font-bold text-purple-400">8000H</span>
-                    </div>
-                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">PROG CNT (PC)</span>
-                        <span id="regPC" class="text-sm font-bold text-sky-400">2007H</span>
-                    </div>
-                    <div class="p-2.5 bg-slate-950/90 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">STACK PTR (SP)</span>
-                        <span id="regSP" class="text-sm font-bold text-rose-400">FFFFH</span>
-                    </div>
-                </div>
-
-                <!-- Flags Status Register -->
-                <div class="mt-3 p-2 bg-slate-950/90 rounded-xl border border-slate-800 flex items-center justify-between font-code text-xs px-4">
-                    <span class="text-slate-500 text-[10px] font-bold">STATUS FLAGS:</span>
-                    <span id="flagS" class="text-slate-600">S:0</span>
-                    <span id="flagZ" class="text-emerald-400 font-bold">Z:1</span>
-                    <span id="flagAC" class="text-slate-600">AC:0</span>
-                    <span id="flagP" class="text-slate-600">P:1</span>
-                    <span id="flagCY" class="text-slate-600">CY:0</span>
-                </div>
-            </div>
-
-            <!-- Assembly Program Code Editor & Live Instruction Execution -->
-            <div class="glass-panel p-5 rounded-3xl border border-slate-800 flex-1 flex flex-col">
-                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
-                    <h3 class="text-xs font-bold text-slate-400 font-code flex items-center gap-1.5">
-                        <i data-lucide="code" class="w-3.5 h-3.5 text-sky-400"></i> 8085 ASSEMBLY PROGRAM INTERPRETER
-                    </h3>
-                    <div class="flex items-center gap-2">
-                        <button onclick="stepInstruction()" class="px-2.5 py-1 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 font-code text-[11px] rounded-lg flex items-center gap-1 transition-all">
-                            <i data-lucide="play" class="w-3 h-3"></i> STEP EXECUTE
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Terminal Display Code -->
-                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 font-code text-xs text-slate-300 flex-1 overflow-y-auto max-h-[260px]">
-                    <div class="text-[10px] text-slate-500 pb-2 border-b border-slate-800 mb-2 font-bold uppercase flex justify-between">
-                        <span>Instruction Pipeline</span>
-                        <span>Memory Target: 2000H</span>
-                    </div>
-                    <pre class="leading-relaxed"><code id="asmCode"><span id="line1" class="block px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 font-bold">2000H: IN  80H       ; Read Call Button Input Matrix</span>
-<span id="line2" class="block px-2 py-0.5 rounded text-slate-400">2002H: CPI 00H       ; Compare with No Input (Idle Check)</span>
-<span id="line3" class="block px-2 py-0.5 rounded text-slate-400">2004H: JZ  2000H     ; Loop back if no request pending</span>
-<span id="line4" class="block px-2 py-0.5 rounded text-slate-400">2007H: MOV B, A      ; Store Requested Target Floor in Reg B</span>
-<span id="line5" class="block px-2 py-0.5 rounded text-slate-400">2008H: MOV A, C      ; Move Current Floor Position into Accumulator</span>
-<span id="line6" class="block px-2 py-0.5 rounded text-slate-400">2009H: CMP B         ; Execute Compare Arithmetic (Current vs Target)</span>
-<span id="line7" class="block px-2 py-0.5 rounded text-slate-400">200AH: JZ  OPEN_DOOR ; If equal (Z=1), halt motor & open door</span>
-<span id="line8" class="block px-2 py-0.5 rounded text-slate-400">200DH: JC  MOVE_UP   ; If Current &lt; Target (CY=1), output 01H (UP)</span>
-<span id="line9" class="block px-2 py-0.5 rounded text-slate-400">2010H: JMP MOVE_DOWN ; Else output 02H to Motor Port (DOWN)</span></code></pre>
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- COLUMN 3: VRAM MAPPER & BUS LOGIC ANALYZER (3 COLUMNS) -->
-        <section class="lg:col-span-3 flex flex-col gap-4">
-            
-            <!-- VRAM Hex Address Inspector -->
-            <div class="glass-panel p-5 rounded-3xl border border-slate-800">
-                <h3 class="text-xs font-bold text-slate-400 mb-3 font-code flex items-center justify-between">
-                    <span class="flex items-center gap-1.5 text-purple-400"><i data-lucide="database" class="w-3.5 h-3.5"></i> VRAM MEMORY MAP</span>
-                    <span class="text-[10px] text-slate-500">ADDR: 8000H</span>
-                </h3>
-
-                <div class="grid grid-cols-2 gap-2 font-code text-center text-xs">
-                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">8000H (FL 0 DATA)</span>
-                        <span id="vram0" class="font-bold text-emerald-400">01H</span>
-                    </div>
-                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">8001H (FL 1 DATA)</span>
-                        <span id="vram1" class="font-bold text-slate-400">00H</span>
-                    </div>
-                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">8002H (FL 2 DATA)</span>
-                        <span id="vram2" class="font-bold text-slate-400">00H</span>
-                    </div>
-                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
-                        <span class="text-[9px] text-slate-500 block">8003H (FL 3 DATA)</span>
-                        <span id="vram3" class="font-bold text-slate-400">00H</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Digital Signal Bus Logic Analyzer (GTKWave Style) -->
-            <div class="glass-panel p-5 rounded-3xl border border-slate-800 flex-1 flex flex-col justify-between">
-                <h3 class="text-xs font-bold text-slate-400 mb-3 font-code flex items-center gap-1.5">
-                    <i data-lucide="line-chart" class="w-3.5 h-3.5 text-sky-400"></i> DIGITAL WAVEFORM ANALYZER
-                </h3>
-
-                <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 font-code text-[11px] space-y-3">
-                    
-                    <!-- CLK Waveform -->
-                    <div>
-                        <div class="flex justify-between text-[9px] text-slate-500 mb-1">
-                            <span>SYSTEM CLK (3.07 MHz)</span>
-                            <span class="text-emerald-400">SQ-WAVE</span>
-                        </div>
-                        <div class="h-4 bg-slate-900 rounded border border-slate-800 relative overflow-hidden flex items-center">
-                            <div class="w-full h-0.5 bg-emerald-400 opacity-60"></div>
-                        </div>
-                    </div>
-
-                    <!-- INTR Waveform -->
-                    <div>
-                        <div class="flex justify-between text-[9px] text-slate-500 mb-1">
-                            <span>TRAP INTERRUPT (RST 4.5)</span>
-                            <span id="waveTrap" class="text-slate-500">LOW (0)</span>
-                        </div>
-                        <div class="h-4 bg-slate-900 rounded border border-slate-800 relative overflow-hidden flex items-center">
-                            <div id="waveTrapBar" class="w-full h-0.5 bg-slate-600"></div>
-                        </div>
-                    </div>
-
-                    <!-- MOTOR DIRECTION WAVEFORM -->
-                    <div>
-                        <div class="flex justify-between text-[9px] text-slate-500 mb-1">
-                            <span>PORT 81H MOTOR OUTPUT</span>
-                            <span id="waveMotor" class="text-sky-400">00H (IDLE)</span>
-                        </div>
-                        <div class="h-4 bg-slate-900 rounded border border-slate-800 relative overflow-hidden flex items-center">
-                            <div id="waveMotorBar" class="w-full h-0.5 bg-sky-400"></div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- IO Port Addressing Map -->
-                <div class="mt-3 p-3 bg-slate-950/80 rounded-2xl border border-slate-800 text-[10px] font-code space-y-1 text-slate-400">
-                    <div class="flex justify-between">
-                        <span>PORT 80H:</span> <span class="text-slate-200">INPUT MATRIX (BUTTONS)</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>PORT 81H:</span> <span class="text-slate-200">OUTPUT MOTOR DRIVE</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>PORT 82H:</span> <span class="text-slate-200">OUTPUT VRAM DISPLAY</span>
-                    </div>
-                </div>
-
-            </div>
-
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="w-full max-w-7xl mx-auto glass-panel rounded-2xl p-3 mt-4 border border-slate-800 text-center font-code">
-        <p class="text-xs text-slate-400 font-semibold tracking-wide flex items-center justify-center gap-2">
-            <i data-lucide="cpu" class="w-4 h-4 text-sky-400"></i> GNU 8085 Microprocessor Workstation &amp; 8255 PPI Controller Engine
+  <!-- Hero Section -->
+  <section class="bg-stone-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+      <div>
+        <span class="inline-block px-3 py-1 bg-amber-600/20 text-amber-400 text-xs font-semibold uppercase tracking-wider rounded-full mb-4">New Season Collection</span>
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
+          Elevated essentials for everyday living.
+        </h1>
+        <p class="text-stone-300 text-base md:text-lg mb-8 max-w-lg">
+          Minimalist audio gear, handcrafted workspace accessories, and timeless everyday carry designed for durability.
         </p>
-    </footer>
+        <div class="flex flex-wrap gap-4">
+          <a href="#catalog" class="px-6 py-3 bg-white text-stone-900 font-semibold rounded-full hover:bg-stone-200 transition">Shop Collection</a>
+          <button onclick="applyPromoQuick()" class="px-6 py-3 border border-stone-700 text-stone-200 font-medium rounded-full hover:border-stone-500 transition">
+            Use Code: <span class="text-amber-400 font-semibold">AURA20</span> (20% Off)
+          </button>
+        </div>
+      </div>
+      <div class="relative">
+        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80" alt="Featured Headphones" class="rounded-2xl shadow-2xl object-cover w-full h-80 md:h-96" />
+        <div class="absolute bottom-4 left-4 bg-white/95 backdrop-blur text-stone-900 p-4 rounded-xl shadow-lg">
+          <p class="text-xs text-stone-500 font-medium">Bestseller</p>
+          <p class="font-bold text-sm">Studio Wireless ANC</p>
+          <p class="text-amber-700 font-semibold text-sm">₹14,999</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <!-- INTERACTIVE JAVASCRIPT LOGIC -->
-    <script>
-        let currentFloor = 0;
-        let targetFloor = 0;
-        let isMoving = false;
-        let soundEnabled = true;
-        let synth = null;
-        let currentLine = 1;
+  <!-- Filters & Catalog -->
+  <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-stone-200">
+      <!-- Category Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryFilters">
+        <button data-cat="All" class="cat-btn active px-4 py-2 rounded-full text-sm font-medium bg-stone-900 text-white transition">All</button>
+        <button data-cat="Audio" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Audio</button>
+        <button data-cat="Workspace" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Workspace</button>
+        <button data-cat="Everyday Carry" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Everyday Carry</button>
+        <button data-cat="Home" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Home</button>
+      </div>
 
-        function initAudio() {
-            try {
-                if (!synth && window.Tone) {
-                    synth = new Tone.Synth({
-                        oscillator: { type: 'sine' },
-                        envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }
-                    }).toDestination();
-                }
-            } catch(e) {}
-        }
+      <!-- Sort & Price Filter -->
+      <div class="flex items-center gap-3">
+        <select id="sortSelect" class="bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm text-stone-700 outline-none">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+    </div>
 
-        function playBeep(freq = 'C4') {
-            if (!soundEnabled) return;
-            try {
-                if (Tone.context.state !== 'running') Tone.start();
-                initAudio();
-                if (synth) synth.triggerAttackRelease(freq, '16n');
-            } catch(e) {}
-        }
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8"></div>
+    <div id="emptyState" class="hidden text-center py-16">
+      <p class="text-stone-500 text-lg">No products found matching your search or filter.</p>
+      <button onclick="resetFilters()" class="mt-4 px-5 py-2 bg-stone-900 text-white rounded-full text-sm">Reset Filters</button>
+    </div>
+  </main>
 
-        function toggleAudio() {
-            soundEnabled = !soundEnabled;
-            const btn = document.getElementById('soundBtn');
-            if (soundEnabled) {
-                btn.innerHTML = <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i> Sound: ON;
-            } else {
-                btn.innerHTML = <i data-lucide="volume-x" class="w-4 h-4 text-slate-500"></i> Sound: OFF;
-            }
-            if (window.lucide) lucide.createIcons();
-        }
+  <!-- Quick View Modal -->
+  <div id="quickViewModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative animate-fade-in">
+      <button onclick="closeQuickView()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 font-bold">✕</button>
+      <div id="quickViewContent" class="grid md:grid-cols-2"></div>
+    </div>
+  </div>
 
-        function updateSensors(floor) {
-            for (let i = 0; i <= 3; i++) {
-                const sensor = document.getElementById('sensor' + i);
-                if (i === floor) {
-                    sensor.className = "w-3 h-3 rounded-full bg-emerald-400 border border-emerald-300 shadow-lg shadow-emerald-500/50";
-                } else {
-                    sensor.className = "w-3 h-3 rounded-full bg-slate-800 border border-slate-700";
-                }
-            }
+  <!-- Slide-over Backdrop -->
+  <div id="drawerBackdrop" onclick="closeAllDrawers()" class="fixed inset-0 z-40 bg-black/50 hidden transition-opacity"></div>
 
-            // Update VRAM display
-            for (let i = 0; i <= 3; i++) {
-                const vramEl = document.getElementById('vram' + i);
-                if (i === floor) {
-                    vramEl.textContent = '01H';
-                    vramEl.className = 'font-bold text-emerald-400';
-                } else {
-                    vramEl.textContent = '00H';
-                    vramEl.className = 'font-bold text-slate-400';
-                }
-            }
-        }
+  <!-- Cart Drawer -->
+  <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full drawer-transition flex flex-col">
+    <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+      <h2 class="text-lg font-bold">Your Cart</h2>
+      <button onclick="closeAllDrawers()" class="p-1.5 hover:bg-stone-100 rounded-full">✕</button>
+    </div>
 
-        function updateButtons(target) {
-            for (let i = 0; i <= 3; i++) {
-                const btn = document.getElementById('btnF' + i);
-                if (i === target) {
-                    btn.className = "py-2.5 bg-slate-800 border-2 border-amber-400 text-amber-400 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center shadow-lg shadow-amber-500/10";
-                } else {
-                    btn.className = "py-2.5 bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 text-slate-300 font-code font-bold rounded-xl text-xs transition-all flex flex-col items-center";
-                }
-            }
-        }
+    <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
 
-        function highlightLine(lineNo) {
-            for (let i = 1; i <= 9; i++) {
-                const el = document.getElementById('line' + i);
-                if (i === lineNo) {
-                    el.className = "block px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold border-l-2 border-sky-400";
-                } else {
-                    el.className = "block px-2 py-0.5 rounded text-slate-400";
-                }
-            }
-        }
+    <div id="cartFooter" class="p-5 border-t border-stone-200 bg-stone-50 space-y-4">
+      <!-- Promo Input -->
+      <div class="flex gap-2">
+        <input type="text" id="promoInput" placeholder="Promo code (try AURA20)" class="flex-1 bg-white border border-stone-300 rounded-lg px-3 py-2 text-sm uppercase outline-none" />
+        <button onclick="applyPromo()" class="px-4 py-2 bg-stone-800 text-white text-sm font-medium rounded-lg hover:bg-stone-700">Apply</button>
+      </div>
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-stone-600"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+        <div id="discountRow" class="flex justify-between text-emerald-600 hidden"><span>Discount (20%)</span><span id="cartDiscount">-₹0</span></div>
+        <div class="flex justify-between text-stone-600"><span>Shipping</span><span id="cartShipping">Free</span></div>
+        <div class="flex justify-between font-bold text-base pt-2 border-t border-stone-200"><span>Total</span><span id="cartTotal">₹0</span></div>
+      </div>
+      <button onclick="openCheckout()" class="w-full py-3 bg-stone-900 text-white font-semibold rounded-xl hover:bg-stone-800 transition">Proceed to Checkout</button>
+    </div>
+  </aside>
 
-        function stepInstruction() {
-            currentLine = (currentLine % 9) + 1;
-            highlightLine(currentLine);
-            playBeep('F4');
-        }
+  <!-- Wishlist Drawer -->
+  <aside id="wishlistDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full drawer-transition flex flex-col">
+    <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+      <h2 class="text-lg font-bold">Saved Wishlist</h2>
+      <button onclick="closeAllDrawers()" class="p-1.5 hover:bg-stone-100 rounded-full">✕</button>
+    </div>
+    <div id="wishlistItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+  </aside>
 
-        function requestFloor(floor) {
-            if (isMoving) return;
-            targetFloor = floor;
-            updateButtons(targetFloor);
-            
-            const hexCode = '0' + (1 << floor).toString(16).toUpperCase() + 'H';
-            document.getElementById('regB').textContent = hexCode;
-            document.getElementById('regA').textContent = hexCode;
-            playBeep('E5');
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeCheckout()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center">✕</button>
+      <div id="checkoutBody"></div>
+    </div>
+  </div>
 
-            if (targetFloor === currentFloor) {
-                document.getElementById('motorStatusText').textContent = "IDLE (DOOR OPEN)";
-                document.getElementById('flagZ').textContent = "Z:1";
-                document.getElementById('flagCY').textContent = "CY:0";
-                highlightLine(7);
-                return;
-            }
+  <!-- Footer -->
+  <footer class="bg-white border-t border-stone-200 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-stone-500">
+      <p class="font-semibold text-stone-900">AURA Store</p>
+      <p>Free shipping on orders above ₹2,000 • 30-day easy returns</p>
+    </div>
+  </footer>
 
-            isMoving = true;
-            if (targetFloor > currentFloor) {
-                document.getElementById('flagCY').textContent = "CY:1";
-                document.getElementById('flagZ').textContent = "Z:0";
-                document.getElementById('motorStatusText').textContent = "MOTOR UP (01H)";
-                document.getElementById('waveMotor').textContent = "01H (UP)";
-                document.getElementById('waveMotorBar').className = "w-full h-2 bg-emerald-400";
-                highlightLine(8);
-            } else {
-                document.getElementById('flagCY').textContent = "CY:0";
-                document.getElementById('flagZ').textContent = "Z:0";
-                document.getElementById('motorStatusText').textContent = "MOTOR DOWN (02H)";
-                document.getElementById('waveMotor').textContent = "02H (DOWN)";
-                document.getElementById('waveMotorBar').className = "w-full h-2 bg-amber-400";
-                highlightLine(9);
-            }
-            
-            moveElevator();
-        }
+  <script>
+    const PRODUCTS = [
+      { id: 1, name: "Studio Wireless ANC Headphones", category: "Audio", price: 14999, rating: 4.9, img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80", desc: "Active noise cancellation with 40-hour battery life and memory foam ear cushions." },
+      { id: 2, name: "Mechanical Tactile Keyboard", category: "Workspace", price: 8499, rating: 4.8, img: "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=600&q=80", desc: "Aluminum chassis wireless mechanical keyboard with hot-swappable tactile switches." },
+      { id: 3, name: "Minimalist Leather Weekender", category: "Everyday Carry", price: 11299, rating: 4.7, img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80", desc: "Full-grain vegetable-tanned leather travel bag with dedicated padded laptop compartment." },
+      { id: 4, name: "Ceramic Pour-Over Coffee Set", category: "Home", price: 3299, rating: 4.9, img: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=600&q=80", desc: "Hand-glazed matte stoneware dripper and server designed for optimal extraction." },
+      { id: 5, name: "Hi-Fi Bookshelf Speakers", category: "Audio", price: 18999, rating: 4.8, img: "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=600&q=80", desc: "Warm walnut acoustic cabinet speakers with Bluetooth 5.3 and optical inputs." },
+      { id: 6, name: "Walnut Monitor Riser Stand", category: "Workspace", price: 4599, rating: 4.6, img: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=600&q=80", desc: "Ergonomic solid American walnut desk shelf with hidden cable management." },
+      { id: 7, name: "Insulated Matte Flask 750ml", category: "Everyday Carry", price: 1899, rating: 4.7, img: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80", desc: "Double-wall vacuum insulated stainless steel bottle keeping drinks cold for 24h." },
+      { id: 8, name: "Architectural Desk Lamp", category: "Home", price: 5499, rating: 4.8, img: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80", desc: "Stepless dimming warm-to-cool LED task lamp with weighted anodized base." }
+    ];
 
-        function moveElevator() {
-            const cabin = document.getElementById('elevatorCabin');
-            const bottomPositions = [14, 105, 196, 288];
+    let cart = JSON.parse(localStorage.getItem('aura_cart')) || [];
+    let wishlist = JSON.parse(localStorage.getItem('aura_wishlist')) || [];
+    let currentCategory = 'All';
+    let searchQuery = '';
+    let sortBy = 'featured';
+    let discountApplied = false;
 
-            cabin.style.bottom = bottomPositions[targetFloor] + 'px';
+    const formatINR = (num) => '₹' + num.toLocaleString('en-IN');
 
-            const interval = setInterval(() => {
-                if (currentFloor < targetFloor) {
-                    currentFloor++;
-                } else if (currentFloor > targetFloor) {
-                    currentFloor--;
-                }
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2400);
+    }
 
-                updateSensors(currentFloor);
-                document.getElementById('cabinDisplay').textContent = '0' + currentFloor + 'H';
-                document.getElementById('regC').textContent = '0' + currentFloor + 'H';
-                document.getElementById('regPC').textContent = (2000 + currentFloor * 4).toString(16).toUpperCase() + 'H';
-                playBeep('C4');
+    function saveState() {
+      localStorage.setItem('aura_cart', JSON.stringify(cart));
+      localStorage.setItem('aura_wishlist', JSON.stringify(wishlist));
+      updateBadges();
+    }
 
-                if (currentFloor === targetFloor) {
-                    clearInterval(interval);
-                    isMoving = false;
-                    document.getElementById('motorStatusText').textContent = "STOPPED (00H)";
-                    document.getElementById('flagZ').textContent = "Z:1";
-                    document.getElementById('flagCY').textContent = "CY:0";
-                    document.getElementById('waveMotor').textContent = "00H (IDLE)";
-                    document.getElementById('waveMotorBar').className = "w-full h-0.5 bg-sky-400";
-                    highlightLine(7);
-                    playBeep('G5');
-                }
-            }, 800);
-        }
+    function updateBadges() {
+      document.getElementById('cart-count').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('wishlist-count').textContent = wishlist.length;
+    }
 
-        function triggerEmergencyTRAP() {
-            isMoving = false;
-            targetFloor = 0;
-            currentFloor = 0;
-            
-            document.getElementById('elevatorCabin').style.bottom = '14px';
-            updateSensors(0);
-            updateButtons(0);
+    function renderProducts() {
+      let filtered = PRODUCTS.filter(p => {
+        const matchesCat = currentCategory === 'All' || p.category === currentCategory;
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.category.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
 
-            document.getElementById('alarmBanner').classList.remove('hidden');
-            document.getElementById('motorStatusText').textContent = "TRAP HALT";
-            document.getElementById('regA').textContent = "FFH";
-            document.getElementById('regPC').textContent = "0024H";
-            document.getElementById('flagS').textContent = "S:1";
-            document.getElementById('waveTrap').textContent = "HIGH (1)";
-            document.getElementById('waveTrap').className = "text-rose-400 font-bold";
-            document.getElementById('waveTrapBar').className = "w-full h-2 bg-rose-500 animate-pulse";
+      if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+      if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
 
-            playBeep('A2');
-        }
+      const grid = document.getElementById('productGrid');
+      const empty = document.getElementById('emptyState');
 
-        function resetSystem() {
-            isMoving = false;
-            currentFloor = 0;
-            targetFloor = 0;
-            currentLine = 1;
-            document.getElementById('elevatorCabin').style.bottom = '14px';
-            document.getElementById('alarmBanner').classList.add('hidden');
-            
-            updateSensors(0);
-            updateButtons(0);
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
 
-            document.getElementById('motorStatusText').textContent = "IDLE (00H)";
-            document.getElementById('regA').textContent = "00H";
-            document.getElementById('regB').textContent = "00H";
-            document.getElementById('regC').textContent = "00H";
-            document.getElementById('regD').textContent = "00H";
-            document.getElementById('regE').textContent = "00H";
-            document.getElementById('regPC').textContent = "2000H";
-            document.getElementById('flagZ').textContent = "Z:1";
-            document.getElementById('flagCY').textContent = "CY:0";
-            document.getElementById('flagS').textContent = "S:0";
-            document.getElementById('cabinDisplay').textContent = "00H";
+      grid.innerHTML = filtered.map(p => {
+        const isWished = wishlist.includes(p.id);
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden group hover:shadow-lg transition flex flex-col">
+            <div class="relative aspect-square bg-stone-100 overflow-hidden">
+              <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 cursor-pointer" onclick="openQuickView(${p.id})" />
+              <button onclick="toggleWishlist(${p.id})" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow hover:scale-105 transition ${isWished ? 'text-rose-600' : 'text-stone-600'}">
+                ${isWished ? '♥' : '♡'}
+              </button>
+              <button onclick="openQuickView(${p.id})" class="absolute bottom-3 left-3 right-3 py-2 bg-white/95 backdrop-blur text-stone-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition shadow">
+                Quick View
+              </button>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-xs text-stone-500 mb-1">
+                  <span>${p.category}</span>
+                  <span>★ ${p.rating}</span>
+                </div>
+                <h3 class="font-semibold text-stone-900 leading-snug mb-2 cursor-pointer hover:text-amber-700" onclick="openQuickView(${p.id})">${p.name}</h3>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                <span class="font-bold text-stone-900">${formatINR(p.price)}</span>
+                <button onclick="addToCart(${p.id})" class="px-3.5 py-1.5 bg-stone-900 text-white text-xs font-medium rounded-lg hover:bg-amber-700 transition">
+                  + Add
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
-            document.getElementById('waveTrap').textContent = "LOW (0)";
-            document.getElementById('waveTrap').className = "text-slate-500";
-            document.getElementById('waveTrapBar').className = "w-full h-0.5 bg-slate-600";
-            document.getElementById('waveMotor').textContent = "00H (IDLE)";
-            document.getElementById('waveMotorBar').className = "w-full h-0.5 bg-sky-400";
+    function addToCart(id) {
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id, qty: 1 });
+      saveState();
+      renderCart();
+      showToast('Added to cart');
+    }
 
-            highlightLine(1);
-        }
+    function updateQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      saveState();
+      renderCart();
+    }
 
-        window.onload = () => {
-            if (window.lucide) lucide.createIcons();
-        };
-    </script>
+    function toggleWishlist(id) {
+      if (wishlist.includes(id)) {
+        wishlist = wishlist.filter(w => w !== id);
+        showToast('Removed from wishlist');
+      } else {
+        wishlist.push(id);
+        showToast('Saved to wishlist');
+      }
+      saveState();
+      renderProducts();
+      renderWishlist();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItems');
+      const footer = document.getElementById('cartFooter');
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 text-stone-500">Your cart is currently empty.</div>`;
+        footer.classList.add('hidden');
+        return;
+      }
+      footer.classList.remove('hidden');
+
+      let subtotal = 0;
+      container.innerHTML = cart.map(item => {
+        const p = PRODUCTS.find(prod => prod.id === item.id);
+        subtotal += p.price * item.qty;
+        return `
+          <div class="flex gap-4 items-center bg-stone-50 p-3 rounded-xl border border-stone-200">
+            <img src="${p.img}" class="w-16 h-16 rounded-lg object-cover" />
+            <div class="flex-1">
+              <h4 class="text-sm font-semibold text-stone-900">${p.name}</h4>
+              <p class="text-xs text-stone-500">${formatINR(p.price)}</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button onclick="updateQty(${p.id}, -1)" class="w-6 h-6 rounded bg-white border border-stone-300 text-xs font-bold">-</button>
+                <span class="text-xs font-semibold w-5 text-center">${item.qty}</span>
+                <button onclick="updateQty(${p.id}, 1)" class="w-6 h-6 rounded bg-white border border-stone-300 text-xs font-bold">+</button>
+              </div>
+            </div>
+            <button onclick="updateQty(${p.id}, -${item.qty})" class="text-stone-400 hover:text-rose-600 text-xs">Remove</button>
+          </div>
+        `;
+      }).join('');
+
+      const discount = discountApplied ? Math.round(subtotal * 0.2) : 0;
+      const shipping = (subtotal - discount) >= 2000 ? 0 : 150;
+      const total = subtotal - discount + shipping;
+
+      document.getElementById('cartSubtotal').textContent = formatINR(subtotal);
+      document.getElementById('cartShipping').textContent = shipping === 0 ? 'Free' : formatINR(shipping);
+      if (discountApplied) {
+        document.getElementById('discountRow').classList.remove('hidden');
+        document.getElementById('cartDiscount').textContent = '-' + formatINR(discount);
+      } else {
+        document.getElementById('discountRow').classList.add('hidden');
+      }
+      document.getElementById('cartTotal').textContent = formatINR(total);
+    }
+
+    function renderWishlist() {
+      const container = document.getElementById('wishlistItems');
+      if (wishlist.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 text-stone-500">No items saved in your wishlist yet.</div>`;
+        return;
+      }
+      container.innerHTML = wishlist.map(id => {
+        const p = PRODUCTS.find(prod => prod.id === id);
+        return `
+          <div class="flex gap-4 items-center bg-stone-50 p-3 rounded-xl border border-stone-200">
+            <img src="${p.img}" class="w-16 h-16 rounded-lg object-cover" />
+            <div class="flex-1">
+              <h4 class="text-sm font-semibold">${p.name}</h4>
+              <p class="text-xs text-stone-600 font-medium">${formatINR(p.price)}</p>
+              <button onclick="addToCart(${p.id}); closeAllDrawers();" class="mt-2 text-xs font-semibold text-amber-700 hover:underline">Move to Cart →</button>
+            </div>
+            <button onclick="toggleWishlist(${p.id})" class="text-stone-400 hover:text-rose-600 text-sm">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (code === 'AURA20') {
+        discountApplied = true;
+        renderCart();
+        showToast('20% discount applied!');
+      } else {
+        showToast('Invalid code. Try AURA20');
+      }
+    }
+
+    function applyPromoQuick() {
+      discountApplied = true;
+      renderCart();
+      toggleDrawer('cart');
+      showToast('Code AURA20 applied to your cart!');
+    }
+
+    function openQuickView(id) {
+      const p = PRODUCTS.find(prod => prod.id === id);
+      document.getElementById('quickViewContent').innerHTML = `
+        <img src="${p.img}" class="w-full h-72 md:h-full object-cover" />
+        <div class="p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">${p.category}</span>
+            <h2 class="text-2xl font-bold mt-1 mb-2">${p.name}</h2>
+            <p class="text-sm text-stone-500 mb-4">★ ${p.rating} (120+ verified reviews)</p>
+            <p class="text-xl font-bold text-stone-900 mb-4">${formatINR(p.price)}</p>
+            <p class="text-sm text-stone-600 leading-relaxed mb-6">${p.desc}</p>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="addToCart(${p.id}); closeQuickView();" class="flex-1 py-3 bg-stone-900 text-white font-semibold rounded-xl hover:bg-stone-800 transition">Add to Cart</button>
+            <button onclick="toggleWishlist(${p.id})" class="px-4 py-3 border border-stone-300 rounded-xl hover:bg-stone-100">♡</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('quickViewModal').classList.remove('hidden');
+    }
+
+    function closeQuickView() {
+      document.getElementById('quickViewModal').classList.add('hidden');
+    }
+
+    function toggleDrawer(type) {
+      closeAllDrawers();
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      if (type === 'cart') {
+        renderCart();
+        document.getElementById('cartDrawer').classList.remove('translate-x-full');
+      } else {
+        renderWishlist();
+        document.getElementById('wishlistDrawer').classList.remove('translate-x-full');
+      }
+    }
+
+    function closeAllDrawers() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('cartDrawer').classList.add('translate-x-full');
+      document.getElementById('wishlistDrawer').classList.add('translate-x-full');
+    }
+
+    function openCheckout() {
+      closeAllDrawers();
+      const total = document.getElementById('cartTotal').textContent;
+      document.getElementById('checkoutBody').innerHTML = `
+        <h2 class="text-xl font-bold mb-1">Express Checkout</h2>
+        <p class="text-sm text-stone-500 mb-5">Total Payable: <strong class="text-stone-900">${total}</strong></p>
+        <form onsubmit="submitOrder(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Full Name</label>
+            <input required type="text" placeholder="Aarav Sharma" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Delivery Address</label>
+            <input required type="text" placeholder="Flat 402, Bandra West, Mumbai" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Payment Method</label>
+            <select class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm">
+              <option>UPI (GPay / PhonePe / Paytm)</option>
+              <option>Credit / Debit Card</option>
+              <option>Cash on Delivery</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition">Place Order (${total})</button>
+        </form>
+      `;
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const orderId = 'AUR-' + Math.floor(100000 + Math.random() * 900000);
+      cart = [];
+      discountApplied = false;
+      saveState();
+      document.getElementById('checkoutBody').innerHTML = `
+        <div class="text-center py-8">
+          <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">✓</div>
+          <h2 class="text-2xl font-bold mb-2">Order Confirmed!</h2>
+          <p class="text-sm text-stone-600 mb-4">Order ID: <strong>${orderId}</strong></p>
+          <p class="text-xs text-stone-500 mb-6">Your items will be dispatched within 24 hours.</p>
+          <button onclick="closeCheckout()" class="px-6 py-2.5 bg-stone-900 text-white rounded-full text-sm font-medium">Continue Shopping</button>
+        </div>
+      `;
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkoutModal').classList.add('hidden');
+    }
+
+    function resetFilters() {
+      currentCategory = 'All';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('mobileSearchInput').value = '';
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.classList.remove('bg-stone-900', 'text-white');
+        b.classList.add('bg-white', 'text-stone-700');
+      });
+      document.querySelector('[data-cat="All"]').classList.add('bg-stone-900', 'text-white');
+      renderProducts();
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.classList.remove('bg-stone-900', 'text-white');
+          b.classList.add('bg-white', 'text-stone-700');
+        });
+        btn.classList.remove('bg-white', 'text-stone-700');
+        btn.classList.add('bg-stone-900', 'text-white');
+        currentCategory = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById('mobileSearchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      sortBy = e.target.value;
+      renderProducts();
+    });
+
+    // Init
+    updateBadges();
+    renderProducts();
+  </script>
 </body>
 </html>
